@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QA Report #{{TASK_ID}} — {{TASK_TITULO}}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;700&family=DM+Sans:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #0d0f14;
+        --bg2: #13161e;
+        --bg3: #1a1e28;
+        --border: rgba(255, 255, 255, 0.07);
+        --border2: rgba(255, 255, 255, 0.13);
+        --text: #e8eaf0;
+        --muted: #7a7f96;
+        --accent: #4f8ef7;
+        --accent2: #7b5ea7;
+        --green: #3ecf70;
+        --yellow: #f5c842;
+        --red: #f25252;
+        --orange: #f2874e;
+        --font-display: "Syne", sans-serif;
+        --font-body: "DM Sans", sans-serif;
+        --font-mono: "DM Mono", monospace;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 14px;
+        line-height: 1.7;
+        min-height: 100vh;
+      }
+
+      /* ── GRID LAYOUT ── */
+      .layout {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        grid-template-rows: auto 1fr;
+        min-height: 100vh;
+      }
+
+      /* ── HEADER ── */
+      .header {
+        grid-column: 1 / -1;
+        padding: 28px 36px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        background: var(--bg2);
+      }
+      .header-badge {
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        color: #fff;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        padding: 4px 10px;
+        border-radius: 4px;
+        letter-spacing: 0.05em;
+      }
+      .header-title {
+        font-family: var(--font-display);
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--text);
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .header-meta {
+        font-size: 12px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        white-space: nowrap;
+      }
+
+      /* ── SIDEBAR ── */
+      .sidebar {
+        background: var(--bg2);
+        border-right: 1px solid var(--border);
+        padding: 24px 0;
+        position: sticky;
+        top: 0;
+        height: calc(100vh - 73px);
+        overflow-y: auto;
+      }
+      .sidebar-section {
+        padding: 0 20px;
+        margin-bottom: 28px;
+      }
+      .sidebar-label {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+
+      /* Resumo cards */
+      .stat-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .stat-card {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+      .stat-card .stat-label {
+        font-size: 10px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        margin-bottom: 4px;
+      }
+      .stat-card .stat-value {
+        font-family: var(--font-display);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      /* Nav links */
+      .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 20px;
+        color: var(--muted);
+        font-size: 13px;
+        cursor: pointer;
+        border-left: 2px solid transparent;
+        transition: all 0.15s;
+        user-select: none;
+      }
+      .nav-link:hover {
+        color: var(--text);
+        background: var(--bg3);
+      }
+      .nav-link.active {
+        color: var(--accent);
+        border-left-color: var(--accent);
+        background: rgba(79, 142, 247, 0.06);
+      }
+      .nav-count {
+        margin-left: auto;
+        background: var(--bg3);
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        padding: 1px 6px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+      }
+      .nav-link.active .nav-count {
+        background: rgba(79, 142, 247, 0.15);
+        color: var(--accent);
+        border-color: rgba(79, 142, 247, 0.3);
+      }
+
+      /* ── MAIN CONTENT ── */
+      .main {
+        padding: 32px 40px;
+        overflow-y: auto;
+      }
+
+      /* ── SECTIONS ── */
+      .section {
+        display: none;
+      }
+      .section.active {
+        display: block;
+      }
+
+      .section-header {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .section-title {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .section-sub {
+        font-size: 12px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+      }
+
+      /* ── CARDS ── */
+      .card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 18px 20px;
+        margin-bottom: 14px;
+        transition: border-color 0.15s;
+      }
+      .card:hover {
+        border-color: var(--border2);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .card-title {
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 700;
+        flex: 1;
+      }
+
+      /* ── BADGES ── */
+      .badge {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        padding: 3px 8px;
+        border-radius: 4px;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+      .badge-happy {
+        background: rgba(62, 207, 112, 0.12);
+        color: var(--green);
+        border: 1px solid rgba(62, 207, 112, 0.2);
+      }
+      .badge-alt {
+        background: rgba(79, 142, 247, 0.12);
+        color: var(--accent);
+        border: 1px solid rgba(79, 142, 247, 0.2);
+      }
+      .badge-neg {
+        background: rgba(242, 82, 82, 0.12);
+        color: var(--red);
+        border: 1px solid rgba(242, 82, 82, 0.2);
+      }
+      .badge-low {
+        background: rgba(62, 207, 112, 0.12);
+        color: var(--green);
+        border: 1px solid rgba(62, 207, 112, 0.2);
+      }
+      .badge-med {
+        background: rgba(245, 200, 66, 0.12);
+        color: var(--yellow);
+        border: 1px solid rgba(245, 200, 66, 0.2);
+      }
+      .badge-high {
+        background: rgba(242, 82, 82, 0.12);
+        color: var(--red);
+        border: 1px solid rgba(242, 82, 82, 0.2);
+      }
+      .badge-type {
+        background: rgba(123, 94, 167, 0.15);
+        color: #b49ddb;
+        border: 1px solid rgba(123, 94, 167, 0.25);
+      }
+      .badge-spec-fraca {
+        background: rgba(242, 82, 82, 0.12);
+        color: var(--red);
+      }
+      .badge-spec-regular {
+        background: rgba(245, 200, 66, 0.12);
+        color: var(--yellow);
+      }
+      .badge-spec-boa {
+        background: rgba(62, 207, 112, 0.12);
+        color: var(--green);
+      }
+      .badge-spec-excelente {
+        background: rgba(62, 207, 112, 0.15);
+        color: #6ee9a0;
+      }
+
+      /* ── STEPS ── */
+      .steps {
+        list-style: none;
+        margin: 12px 0;
+      }
+      .steps li {
+        display: flex;
+        gap: 10px;
+        padding: 5px 0;
+        font-size: 13px;
+        color: var(--text);
+      }
+      .step-num {
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        background: var(--bg3);
+        border: 1px solid var(--border2);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      /* ── PRECONDITION / RESULT ── */
+      .field-row {
+        display: flex;
+        gap: 8px;
+        font-size: 12px;
+        margin-top: 8px;
+        align-items: flex-start;
+      }
+      .field-label {
+        font-family: var(--font-mono);
+        color: var(--muted);
+        font-size: 10px;
+        white-space: nowrap;
+        padding-top: 1px;
+        min-width: 100px;
+      }
+      .field-value {
+        color: var(--text);
+      }
+
+      /* ── EDGE CASES LIST ── */
+      .edge-item {
+        border-left: 3px solid var(--border2);
+        padding: 10px 14px;
+        margin-bottom: 10px;
+        border-radius: 0 6px 6px 0;
+        background: var(--bg2);
+      }
+      .edge-item.high {
+        border-left-color: var(--red);
+      }
+      .edge-item.med {
+        border-left-color: var(--yellow);
+      }
+      .edge-item.low {
+        border-left-color: var(--green);
+      }
+      .edge-title {
+        font-weight: 500;
+        font-size: 13px;
+        margin-bottom: 4px;
+      }
+      .edge-desc {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* ── REGRESSOES ── */
+      .regr-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 8px;
+        background: var(--bg2);
+        align-items: center;
+      }
+      .regr-area {
+        font-weight: 500;
+        font-size: 13px;
+      }
+      .regr-motivo {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      /* ── PONTOS ── */
+      .ponto-item {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        background: var(--bg2);
+      }
+      .ponto-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .ponto-desc {
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+      .ponto-acao {
+        font-size: 12px;
+        color: var(--accent);
+        padding: 6px 10px;
+        background: rgba(79, 142, 247, 0.07);
+        border-radius: 6px;
+        border: 1px solid rgba(79, 142, 247, 0.15);
+      }
+      .ponto-acao::before {
+        content: "→ ";
+      }
+
+      /* ── CRITICA ── */
+      .parecer-box {
+        border-left: 3px solid var(--accent2);
+        padding: 14px 18px;
+        background: rgba(123, 94, 167, 0.07);
+        border-radius: 0 8px 8px 0;
+        font-size: 14px;
+        line-height: 1.75;
+        margin: 16px 0;
+        color: var(--text);
+      }
+      .rec-list {
+        list-style: none;
+        margin-top: 12px;
+      }
+      .rec-list li {
+        font-size: 13px;
+        padding: 7px 0 7px 18px;
+        border-bottom: 1px solid var(--border);
+        position: relative;
+        color: var(--text);
+      }
+      .rec-list li::before {
+        content: "›";
+        position: absolute;
+        left: 0;
+        color: var(--accent);
+        font-weight: bold;
+      }
+      .rec-list li:last-child {
+        border-bottom: none;
+      }
+
+      /* ── RESUMO DETALHADO ── */
+      .resumo-desc {
+        font-size: 14px;
+        line-height: 1.75;
+        color: var(--text);
+        padding: 16px;
+        background: var(--bg3);
+        border-radius: 8px;
+        margin-bottom: 16px;
+      }
+      .resumo-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .resumo-item {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px;
+        text-align: center;
+      }
+      .resumo-item .ri-label {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        margin-bottom: 6px;
+      }
+      .resumo-item .ri-value {
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      /* ── SCROLLBAR ── */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 3px;
+      }
+
+      /* ── EMPTY STATE ── */
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        padding: 40px;
+        font-family: var(--font-mono);
+      }
+
+      /* ── PRINT ── */
+      @media print {
+        .sidebar {
+          display: none;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .section {
+          display: block !important;
+          page-break-before: always;
+        }
+        .section:first-child {
+          page-break-before: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <!-- HEADER -->
+      <header class="header">
+        <span class="header-badge">VeriTask</span>
+        <span class="header-title">#{{TASK_ID}} — {{TASK_TITULO}}</span>
+        <span class="header-meta">{{MODELO}} · {{DATA_HORA}}</span>
+      </header>
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-label">Visão Geral</div>
+          <div class="stat-grid" id="stat-grid">
+            <!-- preenchido via JS -->
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-label">Navegação</div>
+          <nav id="nav">
+            <div class="nav-link active" data-section="resumo">
+              <span>◈</span> Resumo
+            </div>
+            <div class="nav-link" data-section="cenarios">
+              <span>◎</span> Cenários
+              <span class="nav-count" id="cnt-cenarios">0</span>
+            </div>
+            <div class="nav-link" data-section="edges">
+              <span>⚠</span> Edge Cases
+              <span class="nav-count" id="cnt-edges">0</span>
+            </div>
+            <div class="nav-link" data-section="regressoes">
+              <span>↺</span> Regressões
+              <span class="nav-count" id="cnt-regressoes">0</span>
+            </div>
+            <div class="nav-link" data-section="pontos">
+              <span>◉</span> Pontos de Atenção
+              <span class="nav-count" id="cnt-pontos">0</span>
+            </div>
+            <div class="nav-link" data-section="critica">
+              <span>✦</span> Análise Crítica
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <main class="main">
+        <!-- RESUMO -->
+        <section class="section active" id="section-resumo">
+          <div class="section-header">
+            <h2 class="section-title">Resumo Técnico</h2>
+            <span class="section-sub" id="resumo-sub"></span>
+          </div>
+          <div class="resumo-desc" id="resumo-descricao"></div>
+          <div
+            style="
+              font-size: 13px;
+              color: var(--muted);
+              margin-bottom: 6px;
+              font-family: var(--font-mono);
+            "
+          >
+            IMPACTO
+          </div>
+          <div
+            id="resumo-impacto"
+            style="
+              font-size: 14px;
+              margin-bottom: 20px;
+              padding: 12px 14px;
+              background: var(--bg3);
+              border-radius: 8px;
+            "
+          ></div>
+          <div class="resumo-grid">
+            <div class="resumo-item">
+              <div class="ri-label">COMPLEXIDADE</div>
+              <div class="ri-value" id="r-complexidade">—</div>
+            </div>
+            <div class="resumo-item">
+              <div class="ri-label">RISCO</div>
+              <div class="ri-value" id="r-risco">—</div>
+            </div>
+            <div class="resumo-item">
+              <div class="ri-label">QUALIDADE SPEC</div>
+              <div class="ri-value" id="r-spec">—</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CENÁRIOS -->
+        <section class="section" id="section-cenarios">
+          <div class="section-header">
+            <h2 class="section-title">Cenários de Teste</h2>
+            <span class="section-sub" id="cenarios-sub"></span>
+          </div>
+          <div id="cenarios-list"></div>
+        </section>
+
+        <!-- EDGE CASES -->
+        <section class="section" id="section-edges">
+          <div class="section-header">
+            <h2 class="section-title">Edge Cases</h2>
+            <span class="section-sub" id="edges-sub"></span>
+          </div>
+          <div id="edges-list"></div>
+        </section>
+
+        <!-- REGRESSÕES -->
+        <section class="section" id="section-regressoes">
+          <div class="section-header">
+            <h2 class="section-title">Possíveis Regressões</h2>
+            <span class="section-sub" id="regressoes-sub"></span>
+          </div>
+          <div id="regressoes-list"></div>
+        </section>
+
+        <!-- PONTOS DE ATENÇÃO -->
+        <section class="section" id="section-pontos">
+          <div class="section-header">
+            <h2 class="section-title">Pontos de Atenção</h2>
+            <span class="section-sub" id="pontos-sub"></span>
+          </div>
+          <div id="pontos-list"></div>
+        </section>
+
+        <!-- ANÁLISE CRÍTICA -->
+        <section class="section" id="section-critica">
+          <div class="section-header">
+            <h2 class="section-title">Análise Crítica do QA Senior</h2>
+            <span class="section-sub">parecer e recomendações</span>
+          </div>
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              margin-bottom: 14px;
+            "
+          >
+            <span
+              style="
+                font-size: 12px;
+                color: var(--muted);
+                font-family: var(--font-mono);
+              "
+              >QUALIDADE DA ESPECIFICAÇÃO</span
+            >
+            <span class="badge" id="badge-spec-qual"></span>
+          </div>
+          <div class="parecer-box" id="critica-parecer"></div>
+          <div
+            style="
+              font-size: 12px;
+              color: var(--muted);
+              font-family: var(--font-mono);
+              margin: 16px 0 8px;
+            "
+          >
+            RECOMENDAÇÕES
+          </div>
+          <ul class="rec-list" id="critica-recs"></ul>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const ANALISE = {{ANALISE_JSON}};
+
+      const riscoCor = { baixo: '#3ecf70', medio: '#f5c842', alto: '#f25252' };
+      const tipoBadge = {
+        happy_path:  ['badge-happy',  'HAPPY PATH'],
+        alternativo: ['badge-alt',    'ALTERNATIVO'],
+        negativo:    ['badge-neg',    'NEGATIVO']
+      };
+      const riscoBadge = { baixo: 'badge-low', medio: 'badge-med', alto: 'badge-high' };
+      const specBadge = {
+        fraca: 'badge-spec-fraca', regular: 'badge-spec-regular',
+        boa: 'badge-spec-boa', excelente: 'badge-spec-excelente'
+      };
+      const tipoTypeMap = {
+        risco: 'badge-high', dependencia: 'badge-alt', ambiguidade: 'badge-med',
+        performance: 'badge-type', seguranca: 'badge-neg'
+      };
+
+      function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+
+      function renderResumo() {
+        const r  = ANALISE.resumo_tecnico || {};
+        const cr = ANALISE.analise_critica || {};
+        document.getElementById('resumo-descricao').textContent = r.descricao || '';
+        document.getElementById('resumo-impacto').textContent   = r.impacto  || '';
+        document.getElementById('resumo-sub').textContent = `complexidade ${r.complexidade || '—'} · risco ${r.risco || '—'}`;
+
+        const rc = document.getElementById('r-complexidade');
+        rc.textContent = (r.complexidade || '—').toUpperCase();
+        rc.style.color = { baixa: '#3ecf70', media: '#f5c842', alta: '#f25252' }[r.complexidade] || '#e8eaf0';
+
+        const rr = document.getElementById('r-risco');
+        rr.textContent = (r.risco || '—').toUpperCase();
+        rr.style.color = riscoCor[r.risco] || '#e8eaf0';
+
+        const rs = document.getElementById('r-spec');
+        rs.textContent = (cr.qualidade_spec || '—').toUpperCase();
+        rs.style.color = { fraca: '#f25252', regular: '#f5c842', boa: '#3ecf70', excelente: '#6ee9a0' }[cr.qualidade_spec] || '#e8eaf0';
+
+        const sg = document.getElementById('stat-grid');
+        const counts = [
+          ['CENÁRIOS',   (ANALISE.cenarios_teste  || []).length],
+          ['EDGE CASES', (ANALISE.edge_cases      || []).length],
+          ['REGRESSÕES', (ANALISE.regressoes      || []).length],
+          ['ATENÇÃO',    (ANALISE.pontos_atencao  || []).length],
+        ];
+        sg.innerHTML = counts.map(([l, v]) => `
+          <div class="stat-card">
+            <div class="stat-label">${l}</div>
+            <div class="stat-value" style="color:var(--accent)">${v}</div>
+          </div>`).join('');
+      }
+
+      function renderCenarios() {
+        const list = ANALISE.cenarios_teste || [];
+        document.getElementById('cnt-cenarios').textContent = list.length;
+        document.getElementById('cenarios-sub').textContent = `${list.length} cenário(s) identificado(s)`;
+        const el = document.getElementById('cenarios-list');
+        if (!list.length) { el.innerHTML = '<div class="empty">Nenhum cenário gerado.</div>'; return; }
+        el.innerHTML = list.map((c, i) => {
+          const [bc, bt] = tipoBadge[c.tipo] || ['badge-alt', c.tipo?.toUpperCase() || ''];
+          const passos = (c.passos || []).map((p, j) =>
+            `<li><span class="step-num">${j+1}</span><span>${esc(p)}</span></li>`
+          ).join('');
+          return `
+          <div class="card">
+            <div class="card-header">
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">#${String(i+1).padStart(2,'0')}</span>
+              <span class="card-title">${esc(c.titulo)}</span>
+              <span class="badge ${bc}">${bt}</span>
+            </div>
+            <div class="field-row">
+              <span class="field-label">PRÉ-CONDIÇÃO</span>
+              <span class="field-value">${esc(c.precondition)}</span>
+            </div>
+            <ul class="steps" style="margin-top:12px">${passos}</ul>
+            <div class="field-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+              <span class="field-label">RESULTADO ESPERADO</span>
+              <span class="field-value" style="color:var(--green)">${esc(c.resultado_esperado)}</span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      function renderEdges() {
+        const list = ANALISE.edge_cases || [];
+        document.getElementById('cnt-edges').textContent = list.length;
+        document.getElementById('edges-sub').textContent = `${list.length} situação(ões) limite identificada(s)`;
+        const el = document.getElementById('edges-list');
+        if (!list.length) { el.innerHTML = '<div class="empty">Nenhum edge case identificado.</div>'; return; }
+        el.innerHTML = list.map(e => `
+          <div class="edge-item ${e.risco || 'low'}">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <span class="edge-title">${esc(e.titulo)}</span>
+              <span class="badge ${riscoBadge[e.risco] || 'badge-low'}">${(e.risco||'').toUpperCase()}</span>
+            </div>
+            <div class="edge-desc">${esc(e.descricao)}</div>
+          </div>`).join('');
+      }
+
+      function renderRegressoes() {
+        const list = ANALISE.regressoes || [];
+        document.getElementById('cnt-regressoes').textContent = list.length;
+        document.getElementById('regressoes-sub').textContent = `${list.length} área(s) potencialmente impactada(s)`;
+        const el = document.getElementById('regressoes-list');
+        if (!list.length) { el.innerHTML = '<div class="empty">Nenhuma regressão identificada.</div>'; return; }
+        el.innerHTML = list.map(r => `
+          <div class="regr-item">
+            <div>
+              <div class="regr-area">${esc(r.area)}</div>
+              <div class="regr-motivo">${esc(r.motivo)}</div>
+            </div>
+            <span class="badge ${riscoBadge[r.prioridade] || 'badge-low'}">${(r.prioridade||'').toUpperCase()}</span>
+          </div>`).join('');
+      }
+
+      function renderPontos() {
+        const list = ANALISE.pontos_atencao || [];
+        document.getElementById('cnt-pontos').textContent = list.length;
+        document.getElementById('pontos-sub').textContent = `${list.length} ponto(s) crítico(s) para validação`;
+        const el = document.getElementById('pontos-list');
+        if (!list.length) { el.innerHTML = '<div class="empty">Nenhum ponto de atenção identificado.</div>'; return; }
+        el.innerHTML = list.map(p => `
+          <div class="ponto-item">
+            <div class="ponto-header">
+              <span class="badge ${tipoTypeMap[p.tipo] || 'badge-type'}">${(p.tipo||'').toUpperCase()}</span>
+            </div>
+            <div class="ponto-desc">${esc(p.descricao)}</div>
+            <div class="ponto-acao">${esc(p.acao_recomendada)}</div>
+          </div>`).join('');
+      }
+
+      function renderCritica() {
+        const cr = ANALISE.analise_critica || {};
+        const bq = document.getElementById('badge-spec-qual');
+        bq.textContent  = (cr.qualidade_spec || '—').toUpperCase();
+        bq.className    = `badge ${specBadge[cr.qualidade_spec] || ''}`;
+        document.getElementById('critica-parecer').textContent = cr.parecer || '';
+        document.getElementById('critica-recs').innerHTML = (cr.recomendacoes || [])
+          .map(r => `<li>${esc(r)}</li>`).join('');
+      }
+
+      // Nav
+      document.getElementById('nav').addEventListener('click', e => {
+        const link = e.target.closest('.nav-link');
+        if (!link) return;
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        link.classList.add('active');
+        document.getElementById('section-' + link.dataset.section).classList.add('active');
+      });
+
+      renderResumo();
+      renderCenarios();
+      renderEdges();
+      renderRegressoes();
+      renderPontos();
+      renderCritica();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+.env
+files.zip
+reports/*.json
+reports/*.md
+reports/*.html
