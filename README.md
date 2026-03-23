@@ -1,7 +1,6 @@
 # VeriTask
 
-Agente de IA que busca tasks do Azure DevOps, analisa com o
-e gera relatórios QA completos — cenários, edge cases, regressões e
+Agente de IA que busca tasks do Azure DevOps, analisa com IA e gera relatórios QA completos — cenários, edge cases, regressões e
 parecer crítico como um QA Senior.
 
 **Custo: R$ 0,00** — usa o tier gratuito do Gemini API.
